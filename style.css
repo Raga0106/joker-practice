@@ -27,7 +27,7 @@ main{max-width:900px;margin:auto;padding:0 16px 32px;display:grid;gap:9px;grid-t
 .jc>svg,.art>svg{display:block;width:100%;height:100%;border-radius:8px;box-shadow:0 3px 0 #0005}.art{position:relative;width:62px;height:82px;flex:none}
 .ov{position:absolute;inset:0;border-radius:8px;pointer-events:none}.ov.foil{background:linear-gradient(120deg,#6fb8ff66,#fff9 45%,#6fb8ff55 60%)}.ov.holo{background:repeating-linear-gradient(60deg,#ff5fa244 0 6px,#5fd0ff44 6px 12px)}.ov.poly{background:linear-gradient(120deg,#ff004c55,#ffd00055,#00d97e55,#0090ff55,#b400ff55)}.ov.neg{background:#120020aa;box-shadow:inset 0 0 0 3px #c9a6ff}
 .ov.dead{background:#3a3036cc}.stk{position:absolute;top:-4px;right:-4px;display:flex;gap:1px}.stk i{font:900 13px/18px "Noto Sans TC";width:18px;text-align:center;border-radius:9px;background:#fff;color:#2b0a1c}
-.jb{position:absolute;inset:0;border-radius:8px;background:repeating-linear-gradient(45deg,#a3203f 0 6px,#c7365a 6px 12px);border:3px solid #fff}
+.jb{position:absolute;inset:0;border-radius:8px;background:repeating-linear-gradient(45deg,var(--dk,#a3203f) 0 6px,color-mix(in srgb,var(--dk,#a3203f) 78%,#fff) 6px 12px);border:3px solid #fff}
 /* 牌桌 */
 #felt{position:relative;height:calc(var(--w)*2.95 + 44px);user-select:none}
 .k{position:absolute;left:0;top:0;display:block;width:var(--w);height:calc(var(--w)*1.4);background:#fff;border-radius:8px;padding:0;min-height:0;box-shadow:-1px 3px 0 #0005;color:var(--c);touch-action:none;transition:transform .22s cubic-bezier(.3,1.45,.5,1)}
@@ -38,7 +38,7 @@ main{max-width:900px;margin:auto;padding:0 16px 32px;display:grid;gap:9px;grid-t
 .k.sel{outline:3px solid var(--gold)}
 .e-bonus{background:#cfe3ff}.e-mult{background:#ffd5d0}.e-wild{background:linear-gradient(135deg,#ffd9e0,#fff3c4,#d2f5e3,#d8e4ff)}.e-glass{background:#d9f4fa;box-shadow:inset 0 0 0 3px #8fd8ea}.e-steel{background:linear-gradient(135deg,#c3cad3,#f1f4f8 50%,#aeb7c2)}.e-stone{background:#9b9690}.e-gold{background:linear-gradient(135deg,#ffd44a,#fff0a8 50%,#f0b51e)}.e-lucky{background:#d5f2c8}
 .k.off::after{content:"";position:absolute;inset:0;border-radius:8px;background:linear-gradient(to top right,#0000 47%,#d8322f 47% 53%,#0000 53%),#4a3a4488}
-.k.fd{background:repeating-linear-gradient(45deg,#a3203f 0 6px,#c7365a 6px 12px);box-shadow:inset 0 0 0 4px #fff,-1px 3px 0 #0005}.k.fd>*{display:none}
+.k.fd{background:repeating-linear-gradient(45deg,var(--dk,#a3203f) 0 6px,color-mix(in srgb,var(--dk,#a3203f) 78%,#fff) 6px 12px);box-shadow:inset 0 0 0 4px #fff,-1px 3px 0 #0005}.k.fd>*{display:none}
 .bump{animation:bump .22s}@keyframes bump{40%{scale:1.17;rotate:4deg}70%{rotate:-3deg}}
 .shk{animation:shk .28s}@keyframes shk{25%{translate:-4px 2px}50%{translate:4px -2px}75%{translate:-2px 1px}}
 .pop{position:fixed;z-index:200;font:900 18px/1.2 Rubik,"Noto Sans TC",sans-serif;color:#fff;border-radius:7px;padding:3px 9px;white-space:nowrap;pointer-events:none;animation:pop var(--t,.6s) forwards;transform:translate(-50%,-50%)}@keyframes pop{0%{scale:.4;opacity:0}25%{scale:1.2;opacity:1}40%{scale:1}80%{opacity:1}100%{opacity:0;translate:0 -14px}}
@@ -80,3 +80,4 @@ ol.st{margin:8px 0 0;padding:0;list-style:none;font-size:15px}ol.st li{display:f
 .stepc{background:var(--mid);border-radius:12px;padding:10px 12px;margin-bottom:8px}.stepc h3{color:var(--gold)}.stepc p{margin:2px 0 0;font-size:15px}
 @media(min-width:900px){:root{--w:100px}#felt{height:calc(var(--w)*2.55 + 24px)}.g{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
 @media(hover:hover){.jc:hover,.k:not(.fd):hover{filter:brightness(1.05)}}
+.dks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.dks button{position:relative;padding:5px 2px;display:grid;justify-items:center;gap:3px;font-size:14px;background:none}.dks .art{width:46px;height:61px}.dks [aria-pressed=true]{background:var(--gold);color:#2b0a1c}.dks i{position:absolute;right:5px;top:3px;width:15px;height:15px;border-radius:50%;border:2px solid #fff}.dkd{margin:2px 0 0;background:var(--mid);border-radius:10px;padding:9px 12px;font-weight:700}
