@@ -9,7 +9,7 @@ const BK=(()=>{
   const pipe=async(u,st,max=12e6)=>{const r=new Blob([u]).stream().pipeThrough(st).getReader(),a=[];let n=0;for(;;){const{done,value}=await r.read();if(done)break;n+=value.length;if(n>max){r.cancel();no('備份太大，不像是這個遊戲的檔案')}a.push(value)}const o=new Uint8Array(n);let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
   const slim=g=>{if(!g)return null;const q=JSON.parse(JSON.stringify(g));q.last=null;delete q.F_;return q};
   /* 整份紀錄 */
-  const all=S=>({app:'joker-practice',fmt:1,kind:'all',at:Date.now(),d:{set:S.set,by:S.by,st:S.st,hist:S.hist||[],day:S.day||{},car:S.car,f:tl(S.f),c:tl(S.c),g:slim(S.g),pg:slim(S.pg),snap:{play:slim(par(S.snap?.play)),prun:slim(par(S.snap?.prun))}}});
+  const all=S=>({app:'joker-practice',fmt:1,kind:'all',at:Date.now(),d:{set:S.set,by:S.by,st:S.st,hist:S.hist||[],day:S.day||{},les:S.les||null,car:S.car,f:tl(S.f),c:tl(S.c),g:slim(S.g),pg:slim(S.pg?.sc?par(S.stash):S.pg),snap:{play:slim(par(S.snap?.play)),prun:S.pg?.sc?null:slim(par(S.snap?.prun))}}});
   const run=g=>({app:'joker-practice',fmt:1,kind:'run',at:Date.now(),d:{g:slim(g)}});
   const par=s=>{try{return s?JSON.parse(s):null}catch{return null}},tl=x=>({ok:x?.ok|0,all:x?.all|0,run:x?.run|0});
   const code=async o=>{const s=JSON.stringify(o);let t='r',u=new TextEncoder().encode(s);if(globalThis.CompressionStream)try{u=await pipe(u,new CompressionStream('deflate-raw'));t='z'}catch{}return`JK1.${hash(s)}.${t}${b64(u)}.`};
@@ -39,7 +39,7 @@ const BK=(()=>{
       if(g.best!=null&&!(int(g.best.t,0,T.length-1)&&(num(g.best.v)||(g.best.v=BIG))))g.best=null;
       const s=g.shop,p=g.pack;if(g.phase=='shop'&&!s||g.phase=='pack'&&!p)no('s');if(s&&!(Array.isArray(s.it)&&s.it.every(item)&&Array.isArray(s.v)&&s.v.every(v=>int(v,0,31))&&Array.isArray(s.pk)&&s.pk.every(x=>x==null||own(PK,x.k)&&int(x.z,0,2))))no('s');if(p&&!(own(PK,p.k)&&int(p.z,0,2)&&int(p.pick,0,9)&&Array.isArray(p.it)&&p.it.every(item)))no('k');
       if(g.cash!=null&&!(Array.isArray(g.cash)&&g.cash.every(r=>Array.isArray(r)&&typeof r[0]=='string'&&num(r[1]))))no('h');if(g.stt!=null&&!Object.values(g.stt).every(num))g.stt=null;
-      g.last=null;if(prac){g.pr=1;g.ul=0}else if(g.pr)no('r');return g;
+      g.last=null;delete g.sc;if(prac){g.pr=1;g.ul=0}else if(g.pr)no('r');return g;
     }catch{return null}};
   const okCol=q=>{const[t,k]=String(q).split(':');return t=='j'?own(J,k):t=='c'?own(C,k):t=='v'?int(+k,0,31):t=='g'?own(TG,k):t=='b'&&(own(BO,k)||k=='small'||k=='big')};
   const pickM=(o,f)=>{const r={};if(o&&typeof o=='object')for(const k of Object.keys(o))if(f(k,o[k]))r[k]=o[k];return r};
@@ -47,14 +47,15 @@ const BK=(()=>{
   const stat=s=>{const r={};for(const k of['runs','wins','best','ante'])r[k]=num(s?.[k])&&s[k]>=0?s[k]:s&&s[k]===null&&k=='best'?BIG:0;return r};
   const game1=e=>e&&int(e.t,1,9e15)&&(own(DK,e.d)||e.c!=null)&&int(e.s,0,7)&&(e.c==null||int(e.c,0,CH.length-1))&&int(e.a,-50,999)&&int(e.n,0,9999)&&['win','over','quit'].includes(e.r)&&int(e.h,-1,T.length-1)?{t:e.t,d:own(DK,e.d)?e.d:'red',s:e.s,c:e.c??null,a:e.a,n:e.n,r:e.r,v:num(e.v)?e.v:0,h:e.h,k:/^[1-9A-Z]{1,8}$/.test(e.k)?e.k:'',y:/^\d{4}-\d\d-\d\d$/.test(e.y)?e.y:'',u:e.u?1:0}:null;
   const hist=l=>Array.isArray(l)?l.slice(0,300).map(game1).filter(Boolean).slice(0,100):[],day=d=>{const r={};if(d&&typeof d=='object')for(const k of Object.keys(d).slice(0,200))if(/^\d{4}-\d\d-\d\d$/.test(k)){const e=game1(d[k]);if(e)r[k]=e}return r};
+  const les=l=>({r:pickM(l?.r,k=>LES.some(x=>x.id==k)),d:pickM(l?.d,k=>own(SCN,k)),b:pickM(l?.b,(k,v)=>own(BO,k)&&Array.isArray(v)&&v.length==2&&int(v[0],0,1e6)&&int(v[1],0,1e6))});
   const check=o=>{const d=o.d,at=num(o.at)?o.at:0;
     if(o.kind=='run'){const g=game(d.g,1);if(!g)no('這個局面的內容有問題，沒辦法匯入');return{kind:'run',at,g}}
     const sn=(x,p)=>{const g=game(x,p);return g&&JSON.stringify(g)},se=d.set||{},n=(k,a,b)=>num(se[k])&&se[k]>=a&&se[k]<=b?{[k]:se[k]}:{},g=game(d.g),pg=game(d.pg,1);
-    return{kind:'all',at,bad:[d.g&&!g&&'實戰局',d.pg&&!pg&&'練習局'].filter(Boolean),set:{...n('sp',.5,12),...n('snd',0,1),...n('mus',0,2),...n('crt',0,2),...n('vib',0,1)},by:['r','s',''].includes(d.by)?d.by:'r',st:stat(d.st),hist:hist(d.hist),day:day(d.day),car:car(d.car),f:tl(d.f),c:tl(d.c),g,pg,snap:{play:sn(d.snap?.play),prun:sn(d.snap?.prun,1)}}};
+    return{kind:'all',at,bad:[d.g&&!g&&'實戰局',d.pg&&!pg&&'練習局'].filter(Boolean),set:{...n('sp',.5,12),...n('snd',0,1),...n('mus',0,2),...n('crt',0,2),...n('vib',0,1)},by:['r','s',''].includes(d.by)?d.by:'r',st:stat(d.st),hist:hist(d.hist),day:day(d.day),les:les(d.les),car:car(d.car),f:tl(d.f),c:tl(d.c),g,pg,snap:{play:sn(d.snap?.play),prun:sn(d.snap?.prun,1)}}};
   /* 合併：收藏、成就、解鎖取聯集；次數和最高紀錄取大的，同一份備份匯入兩次也不會灌水 */
   const mx=(a={},b={})=>{const r={...a};for(const k in b)r[k]=Math.max(r[k]??-1,b[k]);return r},mn=(a={},b={})=>{const r={...a};for(const k in b)r[k]=Math.min(r[k]??Infinity,b[k]);return r};
   const mh=(a,b)=>{const m=new Map;for(const e of[...(b||[]),...(a||[])])m.set(e.t,e);return[...m.values()].sort((x,y)=>y.t-x.t).slice(0,100)},md=(a={},b={})=>{const r={...a};for(const k in b)if(!r[k]||b[k].t<r[k].t)r[k]=b[k];return r};
-  const merge=(S,b)=>({st:mx(S.st,b.st),hist:mh(S.hist,b.hist),day:md(S.day,b.day),car:{mode:S.car.mode||0,n:{...mx(S.car.n,b.car.n),one:S.car.n?.one||0,int:S.car.n?.int||0},un:{...b.car.un,...S.car.un},ach:mn(S.car.ach,b.car.ach),col:{...b.car.col,...S.car.col},gs:{...b.car.gs,...S.car.gs},w:mx(S.car.w,b.car.w)},f:S.f.all>=b.f.all?tl(S.f):b.f,c:S.c.all>=b.c.all?tl(S.c):b.c});
+  const merge=(S,b)=>({st:mx(S.st,b.st),hist:mh(S.hist,b.hist),day:md(S.day,b.day),les:{r:{...b.les?.r,...S.les?.r},d:{...b.les?.d,...S.les?.d},b:(()=>{const r={...S.les?.b};for(const k in b.les?.b||{})if(!r[k]||b.les.b[k][1]>r[k][1])r[k]=b.les.b[k];return r})()},car:{mode:S.car.mode||0,n:{...mx(S.car.n,b.car.n),one:S.car.n?.one||0,int:S.car.n?.int||0},un:{...b.car.un,...S.car.un},ach:mn(S.car.ach,b.car.ach),col:{...b.car.col,...S.car.col},gs:{...b.car.gs,...S.car.gs},w:mx(S.car.w,b.car.w)},f:S.f.all>=b.f.all?tl(S.f):b.f,c:S.c.all>=b.c.all?tl(S.c):b.c});
   const info=x=>({ach:Object.keys(x.car.ach||{}).length,col:Object.keys(x.car.col||{}).length,wins:x.st.wins,runs:x.st.runs,best:x.st.best,ante:x.st.ante,ch:CH.filter((_,i)=>x.car.w?.['c'+i]!=null).length});
   return{all,run,code,read,merge,info,check};
 })();

@@ -132,11 +132,13 @@ class Score{
     this.v=Math.floor(this.c*this.m+1e-9);return this;
   }
 }
+/* 舊存檔可能留著一張已經不在手上的強制牌 */
+const fixF=g=>{if(g.force&&!g.hand.includes(g.force))g.force=0};
 const sim=(g,cs,held)=>new Score(g,cs,held,false).run();
 
 /* 建立牌、小丑、消耗牌 */
 function addCard(g,c,l){const n={...c,id:uid(g),l,db:0,fd:0,pl:0};delete n.pd;g.cards.push(n);if(l=='h')g.hand.push(n.id);else g.pile.unshift(n.id);debuff(g);run(g,'add');return n}
-function destroy(g,cs){const s=cs.slice();g.cards=g.cards.filter(c=>!s.includes(c));for(const k of['hand','pile'])g[k]=g[k].filter(i=>!s.some(c=>c.id==i));for(const c of s)FX.push({id:c.id,t:'摧毀',kill:1});run(g,'kill',{cs:s})}
+function destroy(g,cs){const s=cs.slice();g.cards=g.cards.filter(c=>!s.includes(c));for(const k of['hand','pile'])g[k]=g[k].filter(i=>!s.some(c=>c.id==i));if(s.some(c=>c.id==g.force))g.force=0;for(const c of s)FX.push({id:c.id,t:'摧毀',kill:1});run(g,'kill',{cs:s})}
 function swap(g,n,k,rs){if(g.hand.length<2)return'要有手牌才能用';destroy(g,[pel(H(g),'random_destroy')]);const m=[];for(let i=0;i<n;i++){const r=pel(rs,rs.length>1?k:'_'),s=pel([0,1,3,2],k);m.push({r,s,e:pel(ENK.filter(e=>e!='stone'),'spe_card'),ed:'',sl:'',x:0})}for(const c of m)addCard(g,c,'h')}
 const jroom=g=>g.j.filter(j=>j.ed!='neg').length<g.js,croom=g=>g.con.filter(c=>c.ed!='neg').length<g.cs;
 const sten=g=>g.js-g.j.filter(j=>j.ed!='neg').length+g.j.filter(j=>j.k=='stencil').length;
@@ -317,7 +319,7 @@ function useCon(g,o,sel){
   const i=g.con.indexOf(o);if(i>=0)g.con.splice(i,1);
   g.using=o.k;const e=f(g,cs);g.using=0;if(e){if(i>=0)g.con.splice(i,0,o);return e}
   if(o.k[0]=='t')g.nt++;if(o.k[0]=='p'&&!g.pu.includes(o.k))g.pu.push(o.k);if(o.k[0]!='s'&&o.k!='t0')g.lc=o.k;
-  run(g,'use',{k:o.k});emit('use',{g,k:o.k,pack:!!g.pack&&i<0});if(g.phase=='play')debuff(g)}
+  run(g,'use',{k:o.k});emit('use',{g,k:o.k,pack:!!g.pack&&i<0});if(g.phase=='play'){if(!g.hand.length){refill(g,'disc');if(!g.hand.length)g.phase='over'}debuff(g)}}
 
 /* 跳盲與標籤 */
 function gainTag(g,t,orb){emit('tag',{g,t});const n=t=='double'?1:1+g.tags.filter(x=>x=='double').length;if(t!='double')g.tags=g.tags.filter(x=>x!='double');
