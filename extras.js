@@ -2,7 +2,7 @@
 
 /* 會動的帳篷背景：低解析度 WebGL，顏色跟著場景換 */
 const BG=(()=>{
-  const cv=document.getElementById('bg'),PAL={blind:[.49,.07,.2,.62,.12,.27],play:[.49,.07,.2,.62,.12,.27],boss:[.2,.03,.1,.46,.05,.1],shop:[.04,.3,.33,.06,.4,.42],pack:[.22,.09,.38,.33,.14,.52],win:[.62,.36,.04,.8,.52,.08],over:[.13,.09,.14,.2,.13,.2]};
+  const cv=document.getElementById('bg'),PAL={blind:[.49,.07,.2,.62,.12,.27],play:[.49,.07,.2,.62,.12,.27],boss:[.2,.03,.1,.46,.05,.1],shop:[.04,.3,.33,.06,.4,.42],pack:[.22,.09,.38,.33,.14,.52],prac:[.05,.27,.2,.08,.38,.28],pboss:[.05,.12,.16,.1,.24,.3],win:[.62,.36,.04,.8,.52,.08],over:[.13,.09,.14,.2,.13,.2]};
   let gl,loc={},cur=PAL.blind.slice(),want=PAL.blind,last=0,on=true,raf=0;const still=matchMedia('(prefers-reduced-motion:reduce)');
   try{gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'})}catch{}
   if(!gl){cv.hidden=true;return{set(){},on(){}}}
@@ -33,12 +33,14 @@ const MUS=(()=>{
   const hat=(t,v,d)=>{const s=ac.createBufferSource(),g=ac.createGain(),h=ac.createBiquadFilter();s.buffer=nz;h.type='highpass';h.frequency.value=6500;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(h).connect(g).connect(out);s.start(t);s.stop(t+d)};
   const kick=(t,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+.2);o.connect(g).connect(out);o.start(t);o.stop(t+.22)};
   const step=(i,t,dt)=>{const bar=(i>>4)%4,s=i%16,b=mode=='boss',sh=mode=='shop',rep=(i>>6)%4;
+    if(mode=='arc'){if(s==0){note(hz(BAS[bar]+12),t,dt*15,.12,'triangle',out,.2);for(const n of CHD[bar])note(hz(n),t,dt*15,.035,'sawtooth',lp,.5)}if(s%2==0)note(hz(CHD[bar][[0,2,1,3,2,1,3,0][s>>1]]+12+(s==8?12:0)),t,dt*5,.05,'triangle',out);if(s==12)hat(t,.03,.25);return}
+    if(mode=='cel'){if(s==0){note(hz(BAS[bar]+12),t,dt*16,.09,'sine',out,.4);for(const n of CHD[bar])note(hz(n+12),t,dt*16,.03,'sine',out,.9)}if([0,3,6,10,13].includes(s))note(hz([81,84,88,91,93,96][(i*5+bar)%6]),t,dt*9,.035,'sine',out,.02);return}
     if(s==0)for(const n of CHD[bar])note(hz(n),t,dt*15,.05,'triangle',lp,.25);
     if([0,6,10].includes(s)||b&&s%4==2)note(hz(BAS[bar]+(s==10?7:0)),t,dt*3,.16,'triangle',out);
     if(!sh&&(s==0||s==8||b&&s==6))kick(t,.22);if(s%4==2||b&&s%2==1)hat(t,s%8==4?.05:.028,.05);if(!sh&&s%8==4)hat(t,.055,.13);
     const m=MEL[(i%64)];if(m&&rep!=0)note(hz(m-(b?12:0)),t,dt*(sh?5:3.2),sh?.045:.05,sh?'sine':'square',lp);
     if(rep>1&&s%2==0)note(hz(CHD[bar][(s>>1)%4]+12),t,dt*1.6,.018,'sawtooth')};
-  const tick=()=>{if(!ac||ac.state!='running')return;const dt=60/(mode=='boss'?104:mode=='shop'?84:92)/4;if(nx<ac.currentTime)nx=ac.currentTime+.06;while(nx<ac.currentTime+.3){step(st++,nx+(st%2?0:dt*.14),dt);nx+=dt}};
+  const tick=()=>{if(!ac||ac.state!='running')return;const dt=60/({boss:104,shop:84,arc:80,cel:72}[mode]||92)/4;if(nx<ac.currentTime)nx=ac.currentTime+.06;while(nx<ac.currentTime+.3){step(st++,nx+(st%2?0:dt*.14),dt);nx+=dt}};
   const init=()=>{ac=new AudioContext;out=ac.createGain();out.gain.value=vol;out.connect(ac.destination);lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;lp.connect(out);nz=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1};
   const sync=()=>{if(vol&&!document.hidden){try{if(!ac)init();ac.resume();out.gain.setTargetAtTime(vol,ac.currentTime,.3);if(!tm)tm=setInterval(tick,90)}catch{}}else{clearInterval(tm);tm=0;ac?.suspend()}};
   let ready=false;const first=()=>{ready=true;sync()};addEventListener('pointerup',first,{once:true});addEventListener('keydown',first,{once:true});document.addEventListener('visibilitychange',()=>ready&&sync());

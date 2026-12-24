@@ -1,16 +1,15 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <title>小丑牌練習桌</title>
-<meta name="claude:search" content="小丑牌（Balatro）的非官方繁體中文模擬練習器。可以打完整一局：150 種小丑、塔羅、星球、幻靈、優惠券、標籤、頭目盲注、15 副牌組、8 級賭注、20 個挑戰、種子碼。拖曳排牌、逐張跳分、音效，另有教練提示、找牌與算分練習題和完整圖鑑。紅色馬戲團牌桌畫面。撲克牌組構築 roguelike 練習、計分模擬器。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Rubik:wght@600;800&display=swap">
-<link rel="stylesheet" href="style.css">
-<meta name="description" content="非官方的繁體中文小丑牌模擬練習器：150 張小丑、20 個挑戰、教練提示，免安裝、可離線。">
+<link rel="stylesheet" href="style.css?v=20261224b">
+<meta name="description" content="非官方的繁體中文小丑牌模擬練習器：照原作打的實戰、有教練的練習、150 張小丑、20 個挑戰，免安裝、可離線。">
 <meta name="theme-color" content="#7d1233"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta property="og:title" content="小丑牌練習桌"><meta property="og:description" content="非官方繁中模擬練習器，打開就能玩。"><meta property="og:type" content="website">
 </head><body>
 <canvas id="bg" aria-hidden="true"></canvas>
-<header><h1>小丑牌練習桌</h1><nav aria-label="模式"><button id="t-play" data-a="tab:play">實戰</button><button id="t-find" data-a="tab:find">找牌</button><button id="t-calc" data-a="tab:calc">算分</button><button id="t-ref" data-a="tab:ref">圖鑑</button></nav></header>
+<header><h1>小丑牌練習桌</h1><nav aria-label="模式"><button id="t-play" data-a="tab:play">實戰</button><button id="t-prac" data-a="tab:prac">練習</button><button id="t-ref" data-a="tab:ref">圖鑑</button></nav><div id="subn" class="subn" role="group" aria-label="練習項目" hidden></div></header>
 <main id="game">
   <section id="hud" class="box"></section>
   <section class="slots"><div><div id="jr" class="row1" aria-label="小丑"></div><span id="jn" class="cap"></span></div><div><div id="cr" class="row1" aria-label="消耗牌"></div><span id="cn" class="cap"></span></div></section>
@@ -23,6 +22,6 @@
 <main id="page" hidden></main>
 <div id="fxl" aria-hidden="true"></div><div id="toast" role="status"></div>
 <dialog id="sheet"><div id="sh"></div></dialog>
-<script src="data.js"></script><script src="engine.js"></script><script src="extras.js"></script><script src="ui.js"></script>
+<script src="data.js?v=20261224b"></script><script src="engine.js?v=20261224b"></script><script src="career.js?v=20261224b"></script><script src="backup.js?v=20261224b"></script><script src="extras.js?v=20261224b"></script><script src="ui.js?v=20261224b"></script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body></html>
